@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #faf8f5;
+  --foreground: #2d2a26;
+  --cream: #faf8f5;
+  --sage: #8fa68a;
+  --sage-dark: #6b8266;
+  --dusty-rose: #c9a89a;
+  --charcoal: #2d2a26;
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
