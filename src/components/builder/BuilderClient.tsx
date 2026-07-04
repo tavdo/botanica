@@ -1,28 +1,25 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { useRouter } from "next/navigation";
 import type { Flower } from "@/types/database";
 import { FlowerSelector } from "@/components/builder/FlowerSelector";
 import { BouquetPreview } from "@/components/builder/BouquetPreview";
-import { AddOnsPanel } from "@/components/builder/AddOnsPanel";
 import { useCart } from "@/lib/cart/context";
-import {
-  calculateCustomBouquetPrice,
-  MIN_CUSTOM_STEMS,
-} from "@/lib/utils";
+import { useToast } from "@/lib/toast/context";
+import { useCartDrawer } from "@/lib/cart/drawer-context";
+import { calculateCustomBouquetPrice, MIN_CUSTOM_STEMS } from "@/lib/utils";
 
 interface BuilderClientProps {
   flowers: Flower[];
 }
 
 export function BuilderClient({ flowers }: BuilderClientProps) {
-  const router = useRouter();
   const { addItem } = useCart();
+  const { showToast } = useToast();
+  const { openCart } = useCartDrawer();
   const [selections, setSelections] = useState<Record<string, number>>({});
   const [wrapping, setWrapping] = useState("");
   const [ribbonColor, setRibbonColor] = useState("");
-  const [greetingCard, setGreetingCard] = useState(false);
   const [greetingMessage, setGreetingMessage] = useState("");
 
   const previewFlowers = useMemo(() => {
@@ -37,15 +34,10 @@ export function BuilderClient({ flowers }: BuilderClientProps) {
   }, [flowers, selections]);
 
   const totalStems = previewFlowers.reduce((sum, f) => sum + f.quantity, 0);
-
   const totalPrice = calculateCustomBouquetPrice(previewFlowers, {
     wrapping: wrapping || undefined,
-    greetingCard,
+    greetingCard: greetingMessage.length > 0,
   });
-
-  function handleQuantityChange(flowerId: string, quantity: number) {
-    setSelections((prev) => ({ ...prev, [flowerId]: quantity }));
-  }
 
   function handleAddToCart() {
     if (totalStems < MIN_CUSTOM_STEMS) return;
@@ -56,68 +48,66 @@ export function BuilderClient({ flowers }: BuilderClientProps) {
       addOns: {
         wrapping: wrapping || undefined,
         ribbonColor: ribbonColor || undefined,
-        greetingCard,
-        greetingMessage: greetingCard ? greetingMessage : undefined,
+        greetingCard: greetingMessage.length > 0,
+        greetingMessage: greetingMessage || undefined,
       },
       price: totalPrice,
     });
 
-    router.push("/cart");
+    showToast("შენი თაიგული დაემატა კალათას 💐");
+    openCart();
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-      <div className="mb-8">
-        <h1 className="text-2xl sm:text-3xl font-medium text-charcoal mb-2">
-          შექმენი შენი ბუკეტი
-        </h1>
-        <p className="text-charcoal/60">
-          აირჩიეთ ყვავილები და შექმენით уникალური კომპოზიცია
-        </p>
-      </div>
+    <section className="max-w-site mx-auto px-6 py-[70px]">
+      <div className="bg-gradient-to-br from-sage-mist to-paper rounded-[32px] p-[clamp(20px,4vw,52px)] shadow-card">
+        <div className="text-center max-w-[60ch] mx-auto mb-9">
+          <span className="text-rose-deep font-bold text-[0.82rem] tracking-[0.14em] uppercase block mb-2.5">
+            კონსტრუქტორი
+          </span>
+          <h2 className="text-[clamp(1.7rem,3.2vw,2.4rem)] mb-3">
+            ააწყვე შენი თაიგული
+          </h2>
+          <p className="text-ink-soft">
+            ნაჩვენებია მხოლოდ ის ყვავილები, რომლებიც ახლა მარაგშია. მინიმუმ 5
+            ღერი.
+          </p>
+        </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 space-y-8">
-          <div>
-            <h2 className="font-medium text-lg text-charcoal mb-4">
-              ყვავილების არჩევა
-            </h2>
+        <div className="grid lg:grid-cols-[1.15fr_0.85fr] gap-11 items-start">
+          <div className="space-y-6">
             {flowers.length === 0 ? (
-              <p className="text-charcoal/50 text-center py-8">
+              <p className="text-ink-soft text-center py-8">
                 ამ მომent-ში ყვავილები მარაგში არ არის
               </p>
             ) : (
               <FlowerSelector
                 flowers={flowers}
                 selections={selections}
-                onQuantityChange={handleQuantityChange}
+                onQuantityChange={(id, qty) =>
+                  setSelections((prev) => ({ ...prev, [id]: qty }))
+                }
               />
             )}
           </div>
 
-          <AddOnsPanel
-            wrapping={wrapping}
-            ribbonColor={ribbonColor}
-            greetingCard={greetingCard}
-            greetingMessage={greetingMessage}
-            onWrappingChange={setWrapping}
-            onRibbonChange={setRibbonColor}
-            onGreetingCardChange={setGreetingCard}
-            onGreetingMessageChange={setGreetingMessage}
-          />
-        </div>
-
-        <div>
-          <BouquetPreview
-            flowers={previewFlowers}
-            totalStems={totalStems}
-            totalPrice={totalPrice}
-            addOns={{ wrapping, ribbonColor, greetingCard, greetingMessage }}
-            onAddToCart={handleAddToCart}
-            canAdd={totalStems >= MIN_CUSTOM_STEMS}
-          />
+          <div>
+            <BouquetPreview
+              flowers={previewFlowers}
+              totalStems={totalStems}
+              totalPrice={totalPrice}
+              wrapping={wrapping}
+              ribbonColor={ribbonColor}
+              greetingMessage={greetingMessage}
+              onWrappingChange={setWrapping}
+              onRibbonChange={setRibbonColor}
+              onGreetingMessageChange={setGreetingMessage}
+              onAddToCart={handleAddToCart}
+              canAdd={totalStems >= MIN_CUSTOM_STEMS}
+            />
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

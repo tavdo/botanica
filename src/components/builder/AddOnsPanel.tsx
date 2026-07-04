@@ -3,74 +3,66 @@
 import {
   WRAPPING_OPTIONS,
   RIBBON_OPTIONS,
-  GREETING_CARD_PRICE,
 } from "@/types/database";
 import { formatPrice } from "@/lib/utils";
 
 interface AddOnsPanelProps {
   wrapping: string;
   ribbonColor: string;
-  greetingCard: boolean;
   greetingMessage: string;
   onWrappingChange: (value: string) => void;
   onRibbonChange: (value: string) => void;
-  onGreetingCardChange: (value: boolean) => void;
   onGreetingMessageChange: (value: string) => void;
 }
 
 export function AddOnsPanel({
   wrapping,
   ribbonColor,
-  greetingCard,
   greetingMessage,
   onWrappingChange,
   onRibbonChange,
-  onGreetingCardChange,
   onGreetingMessageChange,
 }: AddOnsPanelProps) {
   return (
-    <div className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-sage/10 space-y-5">
-      <h2 className="font-medium text-lg text-charcoal">დამატებითი ოფციები</h2>
-
+    <div className="border-t border-dashed border-ink/15 pt-4 space-y-3">
       <div>
-        <label className="block text-sm text-charcoal/60 mb-2">შეფუთვა</label>
-        <div className="grid grid-cols-3 gap-2">
+        <label className="block text-[0.82rem] font-semibold text-ink-soft mb-1.5">
+          შესაფუთი
+        </label>
+        <div className="flex gap-2 flex-wrap">
           {WRAPPING_OPTIONS.map((option) => (
             <button
               key={option.id}
               onClick={() =>
                 onWrappingChange(wrapping === option.id ? "" : option.id)
               }
-              className={`py-2 px-3 rounded-xl text-sm border transition-all ${
+              className={`px-3.5 py-1.5 rounded-full text-[0.82rem] border-[1.5px] transition-all ${
                 wrapping === option.id
-                  ? "border-sage bg-sage/10 text-sage-dark"
-                  : "border-sage/20 hover:border-sage/40"
+                  ? "border-rose bg-rose-mist text-rose-deep font-semibold"
+                  : "border-transparent bg-cream"
               }`}
             >
-              {option.label}
-              <span className="block text-xs text-charcoal/50">
-                +{formatPrice(option.price)}
-              </span>
+              {option.label} · +{formatPrice(option.price)}
             </button>
           ))}
         </div>
       </div>
 
       <div>
-        <label className="block text-sm text-charcoal/60 mb-2">
-          ლenta-ს ფერი
+        <label className="block text-[0.82rem] font-semibold text-ink-soft mb-1.5">
+          ლენტის ფერი
         </label>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex gap-2 flex-wrap">
           {RIBBON_OPTIONS.map((option) => (
             <button
               key={option.id}
               onClick={() =>
                 onRibbonChange(ribbonColor === option.id ? "" : option.id)
               }
-              className={`py-2 px-4 rounded-xl text-sm border transition-all ${
+              className={`px-3.5 py-1.5 rounded-full text-[0.82rem] border-[1.5px] transition-all ${
                 ribbonColor === option.id
-                  ? "border-sage bg-sage/10 text-sage-dark"
-                  : "border-sage/20 hover:border-sage/40"
+                  ? "border-rose bg-rose-mist text-rose-deep font-semibold"
+                  : "border-transparent bg-cream"
               }`}
             >
               {option.label}
@@ -80,26 +72,16 @@ export function AddOnsPanel({
       </div>
 
       <div>
-        <label className="flex items-center gap-3 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={greetingCard}
-            onChange={(e) => onGreetingCardChange(e.target.checked)}
-            className="w-4 h-4 rounded border-sage/30 text-sage focus:ring-sage/30"
-          />
-          <span className="text-sm text-charcoal">
-            მილოცვის ბარათი (+{formatPrice(GREETING_CARD_PRICE)})
-          </span>
+        <label className="block text-[0.82rem] font-semibold text-ink-soft mb-1.5">
+          მისალოცი ბარათი (არასავალდებულო)
         </label>
-        {greetingCard && (
-          <textarea
-            value={greetingMessage}
-            onChange={(e) => onGreetingMessageChange(e.target.value)}
-            placeholder="თქვენი შეტყობინება..."
-            rows={3}
-            className="w-full mt-3 px-3 py-2 rounded-xl border border-sage/20 bg-cream/50 text-sm focus:outline-none focus:ring-2 focus:ring-sage/30 resize-none"
-          />
-        )}
+        <textarea
+          value={greetingMessage}
+          onChange={(e) => onGreetingMessageChange(e.target.value)}
+          placeholder="დაწერე შენი სურვილი..."
+          rows={2}
+          className="w-full border-[1.5px] border-ink/15 rounded-xl px-3.5 py-2.5 text-[0.86rem] bg-cream resize-y min-h-[56px] focus:outline focus:outline-2 focus:outline-sage"
+        />
       </div>
     </div>
   );

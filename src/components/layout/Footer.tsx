@@ -2,54 +2,49 @@ import Link from "next/link";
 
 export function Footer() {
   return (
-    <footer className="bg-sage-dark text-cream mt-auto">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div>
-            <h3 className="font-serif text-xl mb-3">Botanica Flowers</h3>
-            <p className="text-cream/70 text-sm leading-relaxed">
-              თბილისი-ში ყვავილების მიწოდება. თითოეული ბუკეტი ხელით არის
-              შეკრებული სიყვარულით.
-            </p>
-          </div>
-          <div>
-            <h4 className="font-medium mb-3">მენიუ</h4>
-            <ul className="space-y-2 text-sm text-cream/70">
-              <li>
-                <Link href="/" className="hover:text-cream transition-colors">
-                  ბუკეტები
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/builder"
-                  className="hover:text-cream transition-colors"
-                >
-                  შექმენი ბუკეტი
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/cart"
-                  className="hover:text-cream transition-colors"
-                >
-                  კალათა
-                </Link>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="font-medium mb-3">კონტაქტი</h4>
-            <ul className="space-y-2 text-sm text-cream/70">
-              <li>📍 თბილისი, საქართველო</li>
-              <li>📞 +995 555 123 456</li>
-              <li>✉️ info@botanica.ge</li>
-            </ul>
+    <footer id="contact" className="bg-ink text-white/80 mt-[60px]">
+      <div className="max-w-site mx-auto px-6 py-14 grid grid-cols-1 md:grid-cols-3 gap-9">
+        <div>
+          <h4 className="text-white font-serif text-[1.05rem] mb-3.5">
+            Botanica Flowers
+          </h4>
+          <p className="text-sm text-white/70 leading-8">
+            ყვავილების მაღაზია თბილისში.
+            <br />
+            ახალი ყვავილები ყოველ დილას.
+          </p>
+        </div>
+        <div>
+          <h4 className="text-white font-serif text-[1.05rem] mb-3.5">
+            ნავიგაცია
+          </h4>
+          <div className="flex flex-col gap-0 text-sm text-white/70">
+            <Link href="/#catalog" className="leading-8 hover:text-rose">
+              მზა თაიგულები
+            </Link>
+            <Link href="/builder" className="leading-8 hover:text-rose">
+              ააწყვე შენით
+            </Link>
+            <Link href="/#how" className="leading-8 hover:text-rose">
+              როგორ მუშაობს
+            </Link>
           </div>
         </div>
-        <div className="border-t border-cream/20 mt-8 pt-8 text-center text-sm text-cream/50">
-          © {new Date().getFullYear()} Botanica Flowers. ყველა უფლება დაცულია.
+        <div>
+          <h4 className="text-white font-serif text-[1.05rem] mb-3.5">
+            კონტაქტი
+          </h4>
+          <p className="text-sm text-white/70 leading-8">
+            📍 თბილისი
+            <br />
+            📞 +995 555 123 456
+            <br />
+            🕘 ყოველდღე 09:00 – 21:00
+          </p>
         </div>
+      </div>
+      <div className="border-t border-white/10 text-center py-4 text-[0.8rem] text-white/50">
+        © {new Date().getFullYear()} Botanica Flowers · ყველა უფლება დაცულია
       </div>
     </footer>
   );

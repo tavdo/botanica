@@ -1,94 +1,59 @@
 "use client";
 
 import Link from "next/link";
-import { ShoppingBag, Menu, X } from "lucide-react";
-import { useState } from "react";
 import { useCart } from "@/lib/cart/context";
+import { useCartDrawer } from "@/lib/cart/drawer-context";
 
 export function Header() {
   const { totalItems } = useCart();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const { openCart } = useCartDrawer();
 
   const navLinks = [
-    { href: "/", label: "ბუკეტები" },
-    { href: "/builder", label: "შექმენი ბუკეტი" },
-    { href: "/cart", label: "კალათა" },
+    { href: "/#catalog", label: "თაიგულები" },
+    { href: "/builder", label: "ააწყვე შენით" },
+    { href: "/#how", label: "როგორ მუშაობს" },
+    { href: "/#contact", label: "კონტაქტი" },
   ];
 
   return (
-    <header className="sticky top-0 z-50 bg-cream/95 backdrop-blur-sm border-b border-sage/20">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="flex items-center justify-between h-16 sm:h-20">
-          <Link href="/" className="flex flex-col">
-            <span className="font-serif text-xl sm:text-2xl text-sage-dark tracking-wide">
-              Botanica Flowers
-            </span>
-            <span className="text-xs text-dusty-rose hidden sm:block">
-              ყვავილების სახლი
-            </span>
-          </Link>
+    <header className="sticky top-0 z-50 bg-cream/85 backdrop-blur-[14px] border-b border-sage/15">
+      <nav className="max-w-site mx-auto px-6 py-3.5 flex items-center justify-between gap-4">
+        <Link href="/" className="flex items-center gap-2.5 text-ink no-underline">
+          <span className="w-[38px] h-[38px] rounded-full bg-[radial-gradient(circle_at_35%_30%,#C98F94_0_38%,#A5626C_39%_60%,#4F6349_61%_100%)] grid place-items-center text-lg shadow-card">
+            🌸
+          </span>
+          <span className="font-serif text-[1.15rem] font-bold tracking-wide">
+            Botanica <em className="not-italic text-sage-deep">Flowers</em>
+          </span>
+        </Link>
 
-          <nav className="hidden md:flex items-center gap-8">
-            {navLinks.map((link) => (
+        <ul className="hidden md:flex gap-6 list-none">
+          {navLinks.map((link) => (
+            <li key={link.href}>
               <Link
-                key={link.href}
                 href={link.href}
-                className="text-sm font-medium text-charcoal/80 hover:text-sage-dark transition-colors"
+                className="text-ink-soft text-[0.92rem] font-medium hover:text-rose-deep transition-colors"
               >
                 {link.label}
               </Link>
-            ))}
-            <Link
-              href="/cart"
-              className="relative p-2 rounded-full hover:bg-sage/10 transition-colors"
-            >
-              <ShoppingBag className="w-5 h-5 text-sage-dark" />
-              {totalItems > 0 && (
-                <span className="absolute -top-1 -right-1 w-5 h-5 bg-dusty-rose text-white text-xs rounded-full flex items-center justify-center">
-                  {totalItems}
-                </span>
-              )}
-            </Link>
-          </nav>
+            </li>
+          ))}
+        </ul>
 
-          <div className="flex items-center gap-2 md:hidden">
-            <Link href="/cart" className="relative p-2">
-              <ShoppingBag className="w-5 h-5 text-sage-dark" />
-              {totalItems > 0 && (
-                <span className="absolute -top-1 -right-1 w-5 h-5 bg-dusty-rose text-white text-xs rounded-full flex items-center justify-center">
-                  {totalItems}
-                </span>
-              )}
-            </Link>
-            <button
-              onClick={() => setMobileOpen(!mobileOpen)}
-              className="p-2 rounded-lg hover:bg-sage/10"
-              aria-label="მენიუ"
-            >
-              {mobileOpen ? (
-                <X className="w-5 h-5" />
-              ) : (
-                <Menu className="w-5 h-5" />
-              )}
-            </button>
-          </div>
-        </div>
-
-        {mobileOpen && (
-          <nav className="md:hidden pb-4 space-y-2">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileOpen(false)}
-                className="block py-2 px-3 rounded-lg text-charcoal/80 hover:bg-sage/10 transition-colors"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-        )}
-      </div>
+        <button
+          onClick={openCart}
+          className="flex items-center gap-2 bg-ink text-white px-[18px] py-2.5 rounded-full text-[0.9rem] font-semibold hover:-translate-y-0.5 hover:shadow-lift transition-all"
+        >
+          🛍 კალათა
+          <span
+            className={`bg-rose text-white text-[0.72rem] min-w-[20px] h-5 rounded-full grid place-items-center px-1.5 ${
+              totalItems > 0 ? "animate-bump" : ""
+            }`}
+          >
+            {totalItems}
+          </span>
+        </button>
+      </nav>
     </header>
   );
 }

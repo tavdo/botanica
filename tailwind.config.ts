@@ -9,23 +9,37 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
-        cream: "#faf8f5",
-        sage: {
-          DEFAULT: "#8fa68a",
-          dark: "#6b8266",
-          light: "#b5c9b0",
+        cream: "#FBF8F3",
+        paper: "#FFFFFF",
+        ink: {
+          DEFAULT: "#2C3A2E",
+          soft: "#5C6B5E",
         },
-        "dusty-rose": "#c9a89a",
-        charcoal: "#2d2a26",
+        sage: {
+          DEFAULT: "#7E9377",
+          deep: "#4F6349",
+          mist: "#E8EEE4",
+        },
+        rose: {
+          DEFAULT: "#C98F94",
+          deep: "#A5626C",
+          mist: "#F6EAEA",
+        },
+        gold: "#C2A05A",
       },
       fontFamily: {
         sans: ["var(--font-noto-georgian)", "sans-serif"],
-        serif: ["var(--font-noto-georgian)", "serif"],
+        serif: ["var(--font-noto-serif)", "var(--font-noto-georgian)", "serif"],
       },
       boxShadow: {
-        soft: "0 2px 15px -3px rgba(107, 130, 102, 0.1)",
+        card: "0 10px 30px rgba(44, 58, 46, 0.08)",
+        lift: "0 18px 44px rgba(44, 58, 46, 0.14)",
+      },
+      borderRadius: {
+        card: "20px",
+      },
+      maxWidth: {
+        site: "1180px",
       },
     },
   },

@@ -7,7 +7,7 @@ import {
   validateGeorgianPhone,
   normalizeGeorgianPhone,
 } from "@/lib/utils";
-import { Truck, MapPin } from "lucide-react";
+import { Truck } from "lucide-react";
 
 interface CheckoutFormProps {
   deliveryFee: number;
@@ -101,117 +101,93 @@ export function CheckoutForm({
   const minDate = tomorrow.toISOString().split("T")[0];
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <div className="bg-sage/10 rounded-2xl p-4 flex items-start gap-3">
-        <MapPin className="w-5 h-5 text-sage-dark shrink-0 mt-0.5" />
-        <div>
-          <p className="font-medium text-sage-dark text-sm">
-            მიწოდება მხოლოდ თბილისში
-          </p>
-          <p className="text-xs text-charcoal/60 mt-1">
-            ჩვენ ვახორციელებთ მიწოდებას მხოლოდ თბილისის ტერიტორიაზე.
-          </p>
-        </div>
+    <form onSubmit={handleSubmit} className="space-y-5">
+      <div>
+        <h3 className="text-[1.4rem] font-serif mb-1">შეკვეთის გაფორმება</h3>
+        <p className="text-ink-soft text-[0.88rem] mb-5">მიტანა მხოლოდ თბილისში 🚚</p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="sm:col-span-2">
-          <label className="block text-sm text-charcoal/60 mb-1.5">
-            სახელი და გვარი *
-          </label>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div className="flex flex-col gap-1.5">
+          <label className="text-[0.8rem] font-semibold text-ink-soft">სახელი *</label>
           <input
             required
+            placeholder="მაგ. ნინო"
             value={form.customerName}
-            onChange={(e) =>
-              setForm({ ...form, customerName: e.target.value })
-            }
-            className="w-full px-4 py-2.5 rounded-xl border border-sage/20 bg-white focus:outline-none focus:ring-2 focus:ring-sage/30"
+            onChange={(e) => setForm({ ...form, customerName: e.target.value })}
+            className="border-[1.5px] border-ink/15 rounded-xl px-3.5 py-3 text-[0.9rem] bg-paper focus:outline focus:outline-2 focus:outline-sage"
           />
         </div>
-        <div>
-          <label className="block text-sm text-charcoal/60 mb-1.5">
-            ტელეფონი *
-          </label>
+        <div className="flex flex-col gap-1.5">
+          <label className="text-[0.8rem] font-semibold text-ink-soft">ტელეფონი *</label>
           <input
             required
             type="tel"
-            placeholder="+995 5XX XXX XXX"
+            placeholder="+995 5XX XX XX XX"
             value={form.phone}
             onChange={(e) => setForm({ ...form, phone: e.target.value })}
-            className="w-full px-4 py-2.5 rounded-xl border border-sage/20 bg-white focus:outline-none focus:ring-2 focus:ring-sage/30"
+            className="border-[1.5px] border-ink/15 rounded-xl px-3.5 py-3 text-[0.9rem] bg-paper focus:outline focus:outline-2 focus:outline-sage"
           />
         </div>
-        <div>
-          <label className="block text-sm text-charcoal/60 mb-1.5">
-            მიწოდების თარიღი *
-          </label>
+        <div className="flex flex-col gap-1.5 sm:col-span-2">
+          <label className="text-[0.8rem] font-semibold text-ink-soft">მისამართი თბილისში *</label>
+          <input
+            required
+            placeholder="ქუჩა, ბინა, სადარბაზო..."
+            value={form.address}
+            onChange={(e) => setForm({ ...form, address: e.target.value })}
+            className="border-[1.5px] border-ink/15 rounded-xl px-3.5 py-3 text-[0.9rem] bg-paper focus:outline focus:outline-2 focus:outline-sage"
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label className="text-[0.8rem] font-semibold text-ink-soft">მიტანის თარიღი *</label>
           <input
             required
             type="date"
             min={minDate}
             value={form.deliveryDate}
-            onChange={(e) =>
-              setForm({ ...form, deliveryDate: e.target.value })
-            }
-            className="w-full px-4 py-2.5 rounded-xl border border-sage/20 bg-white focus:outline-none focus:ring-2 focus:ring-sage/30"
+            onChange={(e) => setForm({ ...form, deliveryDate: e.target.value })}
+            className="border-[1.5px] border-ink/15 rounded-xl px-3.5 py-3 text-[0.9rem] bg-paper focus:outline focus:outline-2 focus:outline-sage"
           />
         </div>
-        <div className="sm:col-span-2">
-          <label className="block text-sm text-charcoal/60 mb-1.5">
-            მისამართი (თბილისი) *
-          </label>
-          <input
-            required
-            placeholder="ქუჩა, სახლის ნომერი, ბინა"
-            value={form.address}
-            onChange={(e) => setForm({ ...form, address: e.target.value })}
-            className="w-full px-4 py-2.5 rounded-xl border border-sage/20 bg-white focus:outline-none focus:ring-2 focus:ring-sage/30"
-          />
-        </div>
-        <div>
-          <label className="block text-sm text-charcoal/60 mb-1.5">
-            მიწოდების დრო
-          </label>
+        <div className="flex flex-col gap-1.5">
+          <label className="text-[0.8rem] font-semibold text-ink-soft">დრო</label>
           <input
             type="time"
             value={form.deliveryTime}
-            onChange={(e) =>
-              setForm({ ...form, deliveryTime: e.target.value })
-            }
-            className="w-full px-4 py-2.5 rounded-xl border border-sage/20 bg-white focus:outline-none focus:ring-2 focus:ring-sage/30"
+            onChange={(e) => setForm({ ...form, deliveryTime: e.target.value })}
+            className="border-[1.5px] border-ink/15 rounded-xl px-3.5 py-3 text-[0.9rem] bg-paper focus:outline focus:outline-2 focus:outline-sage"
           />
         </div>
-        <div className="sm:col-span-2">
-          <label className="block text-sm text-charcoal/60 mb-1.5">
-            შენიშვნა
-          </label>
+        <div className="flex flex-col gap-1.5 sm:col-span-2">
+          <label className="text-[0.8rem] font-semibold text-ink-soft">შენიშვნა</label>
           <textarea
-            rows={3}
+            rows={2}
+            placeholder="მაგ. სიურპრიზია, არ დარეკოთ 🙂"
             value={form.note}
             onChange={(e) => setForm({ ...form, note: e.target.value })}
-            placeholder="დამატებითი ინფორმაცია მიწოდებისთვის..."
-            className="w-full px-4 py-2.5 rounded-xl border border-sage/20 bg-white focus:outline-none focus:ring-2 focus:ring-sage/30 resize-none"
+            className="border-[1.5px] border-ink/15 rounded-xl px-3.5 py-3 text-[0.9rem] bg-paper resize-none focus:outline focus:outline-2 focus:outline-sage"
           />
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl p-5 border border-sage/10 space-y-2">
-        <div className="flex justify-between text-sm">
-          <span className="text-charcoal/60">პროდუქტები</span>
+      <div className="bg-paper rounded-2xl p-4 space-y-2 text-sm">
+        <div className="flex justify-between text-ink-soft">
+          <span>პროდუქტები</span>
           <span>{formatPrice(subtotal)}</span>
         </div>
-        <div className="flex justify-between text-sm">
-          <span className="text-charcoal/60 flex items-center gap-1">
-            <Truck className="w-4 h-4" /> მიწოდება
+        <div className="flex justify-between text-ink-soft">
+          <span className="flex items-center gap-1">
+            <Truck className="w-4 h-4" /> მიტანა
           </span>
           <span>{formatPrice(deliveryFee)}</span>
         </div>
-        <div className="flex justify-between text-lg font-semibold pt-2 border-t border-sage/10">
+        <div className="flex justify-between text-lg font-bold pt-2 border-t border-ink/10">
           <span>სულ</span>
-          <span className="text-dusty-rose">{formatPrice(total)}</span>
+          <span className="font-serif text-sage-deep">{formatPrice(total)}</span>
         </div>
         {!meetsMinimum && (
-          <p className="text-sm text-dusty-rose">
+          <p className="text-sm text-rose-deep">
             მინიმალური შეკვეთა: {formatPrice(minimumOrderAmount)}
           </p>
         )}
@@ -224,10 +200,11 @@ export function CheckoutForm({
       <button
         type="submit"
         disabled={loading || !meetsMinimum}
-        className="w-full py-3.5 bg-sage text-white rounded-xl font-medium hover:bg-sage-dark disabled:opacity-40 transition-colors"
+        className="w-full mt-2 bg-rose-deep text-white py-4 rounded-2xl font-bold text-base hover:-translate-y-0.5 hover:shadow-[0_12px_26px_rgba(165,98,108,0.35)] disabled:opacity-40 transition-all"
       >
-        {loading ? "მუშავდება..." : "გადახდა"}
+        {loading ? "მუშავდება..." : `💳 გადახდა · ${formatPrice(total)}`}
       </button>
+      <p className="text-center text-[0.76rem] text-ink-soft">🔒 უსაფრთხო ონლაინ გადახდა</p>
     </form>
   );
 }
