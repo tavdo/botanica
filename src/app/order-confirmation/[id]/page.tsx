@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getOrders } from "@/lib/store";
 import { formatPrice } from "@/lib/utils";
 import { ORDER_STATUS_LABELS } from "@/types/database";
@@ -18,60 +19,40 @@ export default async function OrderConfirmationPage({ params }: PageProps) {
   if (!order) notFound();
 
   return (
-    <div className="max-w-lg mx-auto px-4 sm:px-6 py-16 text-center">
-      <CheckCircle />
-      <h1 className="text-2xl font-medium text-charcoal mb-2">
-        შეკვეთა მიღებულია!
-      </h1>
-      <p className="text-charcoal/60 mb-8">
-        გმადლობთ, რომ Botanica Flowers-ს აირჩიეთ
+    <div className="max-w-lg mx-auto px-6 py-16 text-center">
+      <div className="w-[78px] h-[78px] mx-auto mb-5 rounded-full bg-sage-mist grid place-items-center text-[2.2rem] animate-pop">
+        ✅
+      </div>
+      <h1 className="text-[1.4rem] font-serif mb-2">შეკვეთა მიღებულია!</h1>
+      <p className="text-ink-soft text-[0.88rem] mb-6">
+        მალე დაგიკავშირდებით დასადასტურებლად.
       </p>
 
-      <div className="bg-white rounded-2xl p-6 shadow-soft border border-sage/10 text-left space-y-3">
-        <div className="flex justify-between">
-          <span className="text-charcoal/60">შეკვეთის ნომერი</span>
-          <span className="font-mono text-sm">
-            {order.id.slice(0, 8).toUpperCase()}
-          </span>
-        </div>
-        <div className="flex justify-between">
-          <span className="text-charcoal/60">სტატუსი</span>
+      <p className="font-serif text-[1.3rem] text-sage-deep font-bold mb-6">
+        შეკვეთა № {order.id.slice(0, 8).toUpperCase()}
+      </p>
+
+      <div className="bg-paper rounded-card p-6 shadow-card text-left space-y-3 mb-8">
+        <div className="flex justify-between text-sm">
+          <span className="text-ink-soft">სტატუსი</span>
           <span>
             {ORDER_STATUS_LABELS[order.status as keyof typeof ORDER_STATUS_LABELS]}
           </span>
         </div>
-        <div className="flex justify-between">
-          <span className="text-charcoal/60">თანხა</span>
-          <span className="font-semibold text-dusty-rose">
+        <div className="flex justify-between text-sm">
+          <span className="text-ink-soft">თანხა</span>
+          <span className="font-serif font-bold text-sage-deep">
             {formatPrice(order.total_price)}
           </span>
         </div>
       </div>
 
-      <a
+      <Link
         href="/"
-        className="inline-block mt-8 px-6 py-3 bg-sage text-white rounded-xl hover:bg-sage-dark transition-colors"
+        className="inline-flex px-7 py-3.5 rounded-full bg-sage-deep text-white font-semibold hover:-translate-y-0.5 hover:shadow-lift transition-all"
       >
-        მთავარ გვერდზე
-      </a>
+        კარგი 🌸
+      </Link>
     </div>
-  );
-}
-
-function CheckCircle() {
-  return (
-    <svg
-      className="w-16 h-16 text-sage mx-auto mb-6"
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-      />
-    </svg>
   );
 }
