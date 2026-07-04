@@ -28,6 +28,9 @@ yarn-error.log*
 # local env files
 .env*.local
 
+# runtime order data (local dev)
+/data/orders.json
+
 # vercel
 .vercel
 

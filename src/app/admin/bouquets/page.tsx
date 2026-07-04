@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { AdminNav } from "@/components/admin/AdminNav";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { Bouquet, Occasion } from "@/types/database";
 import { OCCASION_LABELS } from "@/types/database";
 import { formatPrice } from "@/lib/utils";
@@ -16,7 +15,6 @@ export default function AdminBouquetsPage() {
   const [editing, setEditing] = useState<Bouquet | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [configured] = useState(isSupabaseConfigured);
   const [form, setForm] = useState({
     name_ka: "",
     description_ka: "",
@@ -27,14 +25,9 @@ export default function AdminBouquetsPage() {
   });
 
   const loadBouquets = useCallback(async () => {
-    if (!configured) return;
-    const supabase = createClient();
-    const { data } = await supabase
-      .from("bouquets")
-      .select("*")
-      .order("created_at", { ascending: false });
-    setBouquets(data || []);
-  }, [configured]);
+    const res = await fetch("/api/admin/bouquets");
+    if (res.ok) setBouquets(await res.json());
+  }, []);
 
   useEffect(() => {
     loadBouquets();
@@ -68,22 +61,23 @@ export default function AdminBouquetsPage() {
 
   async function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
-    if (!file || !configured) return;
+    if (!file) return;
 
     setUploading(true);
-    const supabase = createClient();
-    const fileName = `${Date.now()}-${file.name}`;
-    const { data, error } = await supabase.storage
-      .from("bouquet-images")
-      .upload(fileName, file);
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("folder", "botanica/bouquets");
 
-    if (!error && data) {
-      const {
-        data: { publicUrl },
-      } = supabase.storage.from("bouquet-images").getPublicUrl(data.path);
+    const res = await fetch("/api/admin/upload", {
+      method: "POST",
+      body: formData,
+    });
+
+    if (res.ok) {
+      const { url } = await res.json();
       setForm((prev) => ({
         ...prev,
-        image_urls: [...prev.image_urls, publicUrl],
+        image_urls: [...prev.image_urls, url],
       }));
     }
     setUploading(false);
@@ -91,9 +85,8 @@ export default function AdminBouquetsPage() {
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
-    if (!configured) return;
-    const supabase = createClient();
     const payload = {
+      ...(editing ? { id: editing.id } : {}),
       name_ka: form.name_ka,
       description_ka: form.description_ka || null,
       price: parseFloat(form.price),
@@ -102,11 +95,11 @@ export default function AdminBouquetsPage() {
       active: form.active,
     };
 
-    if (editing) {
-      await supabase.from("bouquets").update(payload).eq("id", editing.id);
-    } else {
-      await supabase.from("bouquets").insert(payload);
-    }
+    await fetch("/api/admin/bouquets", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
 
     setShowForm(false);
     loadBouquets();
@@ -114,9 +107,11 @@ export default function AdminBouquetsPage() {
 
   async function handleDelete(id: string) {
     if (!confirm("ნამდვილად გსურთ წაშლა?")) return;
-    if (!configured) return;
-    const supabase = createClient();
-    await supabase.from("bouquets").delete().eq("id", id);
+    await fetch("/api/admin/bouquets", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id }),
+    });
     loadBouquets();
   }
 
@@ -126,8 +121,7 @@ export default function AdminBouquetsPage() {
         <h1 className="text-2xl font-medium text-charcoal">ბუკეტები</h1>
         <button
           onClick={openCreate}
-          disabled={!configured}
-          className="flex items-center gap-2 px-4 py-2 bg-sage text-white rounded-xl text-sm hover:bg-sage-dark disabled:opacity-50"
+          className="flex items-center gap-2 px-4 py-2 bg-sage text-white rounded-xl text-sm hover:bg-sage-dark"
         >
           <Plus className="w-4 h-4" /> დამატება
         </button>
@@ -193,7 +187,7 @@ export default function AdminBouquetsPage() {
             </label>
             <div className="sm:col-span-2">
               <label className="block text-sm text-charcoal/60 mb-2">
-                სურათის ატვირთვა
+                სურათის ატვირთვა (Cloudinary)
               </label>
               <input
                 type="file"

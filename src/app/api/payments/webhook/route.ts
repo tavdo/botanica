@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { updateOrder } from "@/lib/store";
 import { getPaymentProvider } from "@/lib/payments/provider";
 
 export async function POST(request: NextRequest) {
@@ -17,36 +17,20 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // TODO: Implement proper signature verification for production providers
-    // TBC: verify using TBC public key
-    // BOG: verify using BOG webhook secret
-    // Flitt: verify using Flitt signature header
-
-    const supabase = createAdminClient();
-
     if (webhookData.status === "paid") {
-      await supabase
-        .from("orders")
-        .update({
-          status: "paid",
-          payment_status: "paid",
-        })
-        .eq("id", webhookData.orderId);
+      await updateOrder(webhookData.orderId, {
+        status: "paid",
+        payment_status: "paid",
+      });
     } else if (webhookData.status === "failed") {
-      await supabase
-        .from("orders")
-        .update({
-          payment_status: "failed",
-        })
-        .eq("id", webhookData.orderId);
+      await updateOrder(webhookData.orderId, {
+        payment_status: "failed",
+      });
     } else if (webhookData.status === "refunded") {
-      await supabase
-        .from("orders")
-        .update({
-          status: "cancelled",
-          payment_status: "refunded",
-        })
-        .eq("id", webhookData.orderId);
+      await updateOrder(webhookData.orderId, {
+        status: "cancelled",
+        payment_status: "refunded",
+      });
     }
 
     return NextResponse.json({ success: true });

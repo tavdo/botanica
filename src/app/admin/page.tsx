@@ -1,35 +1,28 @@
 import { AdminNav } from "@/components/admin/AdminNav";
-import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
+import { getOrders } from "@/lib/store";
 import { formatPrice } from "@/lib/utils";
 import { Package, Clock, TrendingUp } from "lucide-react";
 
 async function getDashboardStats() {
-  if (!isSupabaseAdminConfigured()) {
-    return { todayCount: 0, pendingCount: 0, todayRevenue: 0 };
-  }
-
-  const supabase = createAdminClient();
+  const orders = await getOrders();
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  const { data: todayOrders } = await supabase
-    .from("orders")
-    .select("*")
-    .gte("created_at", today.toISOString());
+  const todayOrders = orders.filter(
+    (o) => new Date(o.created_at) >= today
+  );
 
-  const { data: pendingOrders } = await supabase
-    .from("orders")
-    .select("id")
-    .in("status", ["pending_payment", "paid", "in_progress"]);
+  const pendingOrders = orders.filter((o) =>
+    ["pending_payment", "paid", "in_progress"].includes(o.status)
+  );
 
-  const todayRevenue =
-    todayOrders
-      ?.filter((o) => o.payment_status === "paid")
-      .reduce((sum, o) => sum + Number(o.total_price), 0) || 0;
+  const todayRevenue = todayOrders
+    .filter((o) => o.payment_status === "paid")
+    .reduce((sum, o) => sum + Number(o.total_price), 0);
 
   return {
-    todayCount: todayOrders?.length || 0,
-    pendingCount: pendingOrders?.length || 0,
+    todayCount: todayOrders.length,
+    pendingCount: pendingOrders.length,
     todayRevenue,
   };
 }

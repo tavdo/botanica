@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createOrder, updateOrder } from "@/lib/store";
 import { getPaymentProvider } from "@/lib/payments/provider";
 import type { CartItem } from "@/types/database";
 
@@ -33,32 +33,19 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const supabase = createAdminClient();
-
-    const { data: order, error: orderError } = await supabase
-      .from("orders")
-      .insert({
-        customer_name: customerName,
-        phone,
-        address,
-        delivery_date: deliveryDate,
-        items,
-        delivery_fee: deliveryFee,
-        total_price: totalPrice,
-        status: "pending_payment",
-        payment_status: "pending",
-        note,
-      })
-      .select()
-      .single();
-
-    if (orderError || !order) {
-      console.error("Order creation error:", orderError);
-      return NextResponse.json(
-        { error: "შეკვეთის შექმნა ვერ მოხერხდა" },
-        { status: 500 }
-      );
-    }
+    const order = await createOrder({
+      customer_name: customerName,
+      phone,
+      address,
+      delivery_date: deliveryDate,
+      items,
+      delivery_fee: deliveryFee,
+      total_price: totalPrice,
+      status: "pending_payment",
+      payment_id: null,
+      payment_status: "pending",
+      note,
+    });
 
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
     const provider = getPaymentProvider();
@@ -72,10 +59,7 @@ export async function POST(request: NextRequest) {
       callbackUrl: `${baseUrl}/api/payments/webhook`,
     });
 
-    await supabase
-      .from("orders")
-      .update({ payment_id: payment.paymentId })
-      .eq("id", order.id);
+    await updateOrder(order.id, { payment_id: payment.paymentId });
 
     return NextResponse.json({
       orderId: order.id,
@@ -83,9 +67,6 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error("Order API error:", error);
-    return NextResponse.json(
-      { error: "სერვერის შეცდომა" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "სერვერის შეცდომა" }, { status: 500 });
   }
 }

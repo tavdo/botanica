@@ -1,118 +1,52 @@
-import { createClient } from "@/lib/supabase/server";
-import { MOCK_BOUQUETS, MOCK_FLOWERS } from "@/lib/mock-data";
 import type { Bouquet, Flower, Occasion } from "@/types/database";
-
-function shouldUseMockData(): boolean {
-  return !process.env.NEXT_PUBLIC_SUPABASE_URL;
-}
+import {
+  getBouquets as getAllBouquets,
+  getFlowers,
+  getSettings as getStoreSettings,
+} from "@/lib/store";
 
 export async function getBouquets(filters?: {
   occasion?: Occasion;
   minPrice?: number;
   maxPrice?: number;
 }): Promise<Bouquet[]> {
-  if (shouldUseMockData()) {
-    let result = MOCK_BOUQUETS.filter((b) => b.active);
-    if (filters?.occasion) {
-      result = result.filter((b) => b.occasion === filters.occasion);
-    }
-    if (filters?.minPrice !== undefined) {
-      result = result.filter((b) => b.price >= filters.minPrice!);
-    }
-    if (filters?.maxPrice !== undefined) {
-      result = result.filter((b) => b.price <= filters.maxPrice!);
-    }
-    return result;
-  }
-
-  const supabase = await createClient();
-  let query = supabase
-    .from("bouquets")
-    .select("*")
-    .eq("active", true)
-    .order("created_at", { ascending: false });
+  let result = (await getAllBouquets()).filter((b) => b.active);
 
   if (filters?.occasion) {
-    query = query.eq("occasion", filters.occasion);
+    result = result.filter((b) => b.occasion === filters.occasion);
   }
   if (filters?.minPrice !== undefined) {
-    query = query.gte("price", filters.minPrice);
+    result = result.filter((b) => b.price >= filters.minPrice!);
   }
   if (filters?.maxPrice !== undefined) {
-    query = query.lte("price", filters.maxPrice);
+    result = result.filter((b) => b.price <= filters.maxPrice!);
   }
 
-  const { data, error } = await query;
-  if (error) {
-    console.error("Error fetching bouquets:", error);
-    return MOCK_BOUQUETS;
-  }
-  return data as Bouquet[];
+  return result.sort(
+    (a, b) =>
+      new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+  );
 }
 
 export async function getBouquetById(id: string): Promise<Bouquet | null> {
-  if (shouldUseMockData()) {
-    return MOCK_BOUQUETS.find((b) => b.id === id && b.active) || null;
-  }
-
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("bouquets")
-    .select("*")
-    .eq("id", id)
-    .eq("active", true)
-    .single();
-
-  if (error) {
-    return MOCK_BOUQUETS.find((b) => b.id === id) || null;
-  }
-  return data as Bouquet;
+  const bouquets = await getAllBouquets();
+  return bouquets.find((b) => b.id === id && b.active) || null;
 }
 
 export async function getInStockFlowers(): Promise<Flower[]> {
-  if (shouldUseMockData()) {
-    return MOCK_FLOWERS.filter((f) => f.in_stock);
-  }
-
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("flowers")
-    .select("*")
-    .eq("in_stock", true)
-    .order("name_ka");
-
-  if (error) {
-    console.error("Error fetching flowers:", error);
-    return MOCK_FLOWERS.filter((f) => f.in_stock);
-  }
-  return data as Flower[];
+  const flowers = await getFlowers();
+  return flowers
+    .filter((f) => f.in_stock)
+    .sort((a, b) => a.name_ka.localeCompare(b.name_ka, "ka"));
 }
 
 export async function getAllFlowers(): Promise<Flower[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("flowers")
-    .select("*")
-    .order("name_ka");
-
-  if (error) return [];
-  return data as Flower[];
+  const flowers = await getFlowers();
+  return flowers.sort((a, b) => a.name_ka.localeCompare(b.name_ka, "ka"));
 }
 
 export async function getSettings(): Promise<Record<string, string>> {
-  if (shouldUseMockData()) {
-    return { delivery_fee: "10", minimum_order_amount: "30" };
-  }
-
-  const supabase = await createClient();
-  const { data, error } = await supabase.from("settings").select("*");
-
-  if (error) return { delivery_fee: "10", minimum_order_amount: "30" };
-
-  return (data || []).reduce(
-    (acc, { key, value }) => ({ ...acc, [key]: value }),
-    {} as Record<string, string>
-  );
+  return getStoreSettings();
 }
 
 export async function getDeliveryFee(): Promise<number> {

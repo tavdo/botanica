@@ -1,6 +1,6 @@
 # Botanica Flowers
 
-Georgian flower shop e-commerce built with Next.js 14, TypeScript, Tailwind CSS, and Supabase.
+Georgian flower shop e-commerce built with Next.js 14, TypeScript, Tailwind CSS, and Cloudinary.
 
 ## Features
 
@@ -9,6 +9,7 @@ Georgian flower shop e-commerce built with Next.js 14, TypeScript, Tailwind CSS,
 - **Cart & checkout** — Tbilisi-only delivery, Georgian phone validation
 - **Online payment** — pluggable provider abstraction (mock/TBC/BOG/Flitt)
 - **Admin panel** — manage flowers, bouquets, orders, settings
+- **Cloudinary** — image hosting + persistent JSON data on Vercel
 
 ## Quick Start
 
@@ -20,47 +21,47 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-Without Supabase configured, the app runs with mock catalog data. Checkout requires Supabase.
+Default admin password (dev): `admin` — set `ADMIN_PASSWORD` in production.
 
-## Supabase Setup
+## Data Storage
 
-1. Create a project at [supabase.com](https://supabase.com)
-2. Run `supabase/migrations/001_initial_schema.sql` in the SQL editor
-3. Run `supabase/seed.sql` for sample data
-4. Create an admin user in Authentication → Users
-5. Copy project URL and keys to `.env.local`
+- **Local dev:** JSON files in `data/` (flowers, bouquets, orders, settings)
+- **Production (Vercel):** When Cloudinary is configured, data syncs to Cloudinary as raw JSON files so admin changes persist across deploys
+
+## Cloudinary Setup
+
+1. Create account at [cloudinary.com](https://cloudinary.com)
+2. Copy Cloud Name, API Key, API Secret from Dashboard
+3. Add to `.env.local` or Vercel environment variables
+
+Images upload to `botanica/bouquets/` folder. Data JSON stored at `botanica/data/`.
 
 ## Environment Variables
 
-See `.env.local.example` for all options.
-
 | Variable | Description |
 |----------|-------------|
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key |
-| `SUPABASE_SERVICE_ROLE_KEY` | Service role key (server only) |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
+| `CLOUDINARY_API_KEY` | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | Cloudinary API secret |
+| `ADMIN_PASSWORD` | Admin panel password |
 | `NEXT_PUBLIC_APP_URL` | App URL for payment redirects |
 | `PAYMENT_PROVIDER` | `mock`, `tbc`, `bog`, or `flitt` |
 
-## Payment Providers
+## Vercel Deploy
 
-Payment logic lives in `src/lib/payments/`. Set `PAYMENT_PROVIDER` to switch:
-
-- **mock** (default) — full test flow at `/payment/mock`
-- **tbc** — TBC E-Commerce (stub, add credentials)
-- **bog** — BOG iPay (stub, add credentials)
-- **flitt** — Flitt (stub, add credentials)
-
-Webhook endpoint: `POST /api/payments/webhook`
+1. Import GitHub repo on Vercel
+2. Add all env vars from `.env.local.example`
+3. Set `ADMIN_PASSWORD` to a strong password
+4. Set `NEXT_PUBLIC_APP_URL` to your Vercel domain after first deploy
 
 ## Admin
 
-Visit `/admin/login` with your Supabase admin credentials.
+Visit `/admin/login` with your admin password.
 
 ## Tech Stack
 
 - Next.js 14 (App Router)
 - TypeScript
 - Tailwind CSS
-- Supabase (database, auth, storage)
+- Cloudinary (images + data persistence)
 - Noto Sans Georgian font

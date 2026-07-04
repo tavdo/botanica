@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { AdminNav } from "@/components/admin/AdminNav";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { Flower } from "@/types/database";
 import { formatPrice } from "@/lib/utils";
 import { Plus, Pencil, Trash2 } from "lucide-react";
@@ -19,17 +18,10 @@ export default function AdminFlowersPage() {
     in_stock: true,
   });
 
-  const [configured] = useState(isSupabaseConfigured);
-
   const loadFlowers = useCallback(async () => {
-    if (!configured) return;
-    const supabase = createClient();
-    const { data } = await supabase
-      .from("flowers")
-      .select("*")
-      .order("name_ka");
-    setFlowers(data || []);
-  }, [configured]);
+    const res = await fetch("/api/admin/flowers");
+    if (res.ok) setFlowers(await res.json());
+  }, []);
 
   useEffect(() => {
     loadFlowers();
@@ -54,20 +46,19 @@ export default function AdminFlowersPage() {
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
-    if (!configured) return;
-    const supabase = createClient();
     const payload = {
+      ...(editing ? { id: editing.id } : {}),
       name_ka: form.name_ka,
       price_per_stem: parseFloat(form.price_per_stem),
       image_url: form.image_url || null,
       in_stock: form.in_stock,
     };
 
-    if (editing) {
-      await supabase.from("flowers").update(payload).eq("id", editing.id);
-    } else {
-      await supabase.from("flowers").insert(payload);
-    }
+    await fetch("/api/admin/flowers", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
 
     setShowForm(false);
     loadFlowers();
@@ -75,19 +66,20 @@ export default function AdminFlowersPage() {
 
   async function handleDelete(id: string) {
     if (!confirm("ნამდვილად გსურთ წაშლა?")) return;
-    if (!configured) return;
-    const supabase = createClient();
-    await supabase.from("flowers").delete().eq("id", id);
+    await fetch("/api/admin/flowers", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id }),
+    });
     loadFlowers();
   }
 
   async function toggleStock(flower: Flower) {
-    if (!configured) return;
-    const supabase = createClient();
-    await supabase
-      .from("flowers")
-      .update({ in_stock: !flower.in_stock })
-      .eq("id", flower.id);
+    await fetch("/api/admin/flowers", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: flower.id, in_stock: !flower.in_stock }),
+    });
     loadFlowers();
   }
 
@@ -95,9 +87,6 @@ export default function AdminFlowersPage() {
     <AdminNav>
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-medium text-charcoal">ყვავილები</h1>
-        {!configured && (
-          <p className="text-sm text-dusty-rose">Supabase არ არის კონფიგურირებული</p>
-        )}
         <button
           onClick={openCreate}
           className="flex items-center gap-2 px-4 py-2 bg-sage text-white rounded-xl text-sm hover:bg-sage-dark"
@@ -134,7 +123,7 @@ export default function AdminFlowersPage() {
               className="px-4 py-2 rounded-xl border border-sage/20"
             />
             <input
-              placeholder="სურათის URL"
+              placeholder="სურათის URL (Cloudinary)"
               value={form.image_url}
               onChange={(e) =>
                 setForm({ ...form, image_url: e.target.value })

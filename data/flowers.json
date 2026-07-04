@@ -1,0 +1,50 @@
+[
+  {
+    "id": "f1",
+    "name_ka": "ვარდა",
+    "price_per_stem": 3.5,
+    "image_url": "https://images.unsplash.com/photo-1518895949257-7621c3c786d7?w=400&h=400&fit=crop",
+    "in_stock": true,
+    "created_at": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "f2",
+    "name_ka": "ტიტა",
+    "price_per_stem": 2,
+    "image_url": "https://images.unsplash.com/photo-1490750967868-88aa448d1122?w=400&h=400&fit=crop",
+    "in_stock": true,
+    "created_at": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "f3",
+    "name_ka": "გედევრა",
+    "price_per_stem": 2.5,
+    "image_url": "https://images.unsplash.com/photo-1508616518555-aa64a1048bf1?w=400&h=400&fit=crop",
+    "in_stock": true,
+    "created_at": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "f4",
+    "name_ka": "ლილია",
+    "price_per_stem": 4,
+    "image_url": "https://images.unsplash.com/photo-1582794543139-59e8a3b5a762?w=400&h=400&fit=crop",
+    "in_stock": true,
+    "created_at": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "f5",
+    "name_ka": "პიონი",
+    "price_per_stem": 5,
+    "image_url": "https://images.unsplash.com/photo-1462275646924-a51e7ebf3b44?w=400&h=400&fit=crop",
+    "in_stock": true,
+    "created_at": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "f6",
+    "name_ka": "hortensia",
+    "price_per_stem": 4.5,
+    "image_url": "https://images.unsplash.com/photo-1591886963781-a593eda5582e?w=400&h=400&fit=crop",
+    "in_stock": true,
+    "created_at": "2026-01-01T00:00:00.000Z"
+  }
+]

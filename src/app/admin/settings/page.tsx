@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { AdminNav } from "@/components/admin/AdminNav";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState({
@@ -10,23 +9,11 @@ export default function AdminSettingsPage() {
     minimum_order_amount: "30",
   });
   const [saved, setSaved] = useState(false);
-  const [configured] = useState(isSupabaseConfigured);
 
   const loadSettings = useCallback(async () => {
-    if (!configured) return;
-    const supabase = createClient();
-    const { data } = await supabase.from("settings").select("*");
-    if (data) {
-      const map = data.reduce(
-        (acc, { key, value }) => ({ ...acc, [key]: value }),
-        {} as Record<string, string>
-      );
-      setSettings({
-        delivery_fee: map.delivery_fee || "10",
-        minimum_order_amount: map.minimum_order_amount || "30",
-      });
-    }
-  }, [configured]);
+    const res = await fetch("/api/admin/settings");
+    if (res.ok) setSettings(await res.json());
+  }, []);
 
   useEffect(() => {
     loadSettings();
@@ -34,19 +21,11 @@ export default function AdminSettingsPage() {
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
-    if (!configured) return;
-    const supabase = createClient();
-
-    await supabase
-      .from("settings")
-      .upsert({ key: "delivery_fee", value: settings.delivery_fee });
-    await supabase
-      .from("settings")
-      .upsert({
-        key: "minimum_order_amount",
-        value: settings.minimum_order_amount,
-      });
-
+    await fetch("/api/admin/settings", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(settings),
+    });
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   }
@@ -94,8 +73,7 @@ export default function AdminSettingsPage() {
         </div>
         <button
           type="submit"
-          disabled={!configured}
-          className="px-6 py-2.5 bg-sage text-white rounded-xl text-sm hover:bg-sage-dark disabled:opacity-50"
+          className="px-6 py-2.5 bg-sage text-white rounded-xl text-sm hover:bg-sage-dark"
         >
           {saved ? "შენახულია ✓" : "შენახვა"}
         </button>

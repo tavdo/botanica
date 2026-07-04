@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { AdminNav } from "@/components/admin/AdminNav";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { Order, OrderStatus } from "@/types/database";
 import {
   ORDER_STATUS_LABELS,
@@ -15,32 +14,25 @@ const STATUS_OPTIONS = Object.keys(ORDER_STATUS_LABELS) as OrderStatus[];
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [filter, setFilter] = useState<string>("");
-  const [configured] = useState(isSupabaseConfigured);
 
   const loadOrders = useCallback(async () => {
-    if (!configured) return;
-    const supabase = createClient();
-    let query = supabase
-      .from("orders")
-      .select("*")
-      .order("created_at", { ascending: false });
-
-    if (filter) {
-      query = query.eq("status", filter);
-    }
-
-    const { data } = await query;
-    setOrders((data as Order[]) || []);
-  }, [configured, filter]);
+    const url = filter
+      ? `/api/admin/orders?status=${filter}`
+      : "/api/admin/orders";
+    const res = await fetch(url);
+    if (res.ok) setOrders(await res.json());
+  }, [filter]);
 
   useEffect(() => {
     loadOrders();
   }, [loadOrders]);
 
   async function updateStatus(orderId: string, status: OrderStatus) {
-    if (!configured) return;
-    const supabase = createClient();
-    await supabase.from("orders").update({ status }).eq("id", orderId);
+    await fetch("/api/admin/orders", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: orderId, status }),
+    });
     loadOrders();
   }
 
